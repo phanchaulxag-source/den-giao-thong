@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
   push:
-    paths: ["cong-cu/**", "chung-khoan/den-giao-thong/so-lieu-tay.json"]
+    paths: ["cong-cu/**", "chung-khoan/den-giao-thong/so-lieu-tay.json", "chung-khoan/den-giao-thong/kiem-tra-qua-khu.html"]
 permissions:
   contents: write
   issues: write

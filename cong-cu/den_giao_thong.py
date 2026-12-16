@@ -438,6 +438,13 @@ main{max-width:960px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0}h2{
 .to .cham{width:34px;height:34px;vertical-align:-7px}.to b{font-size:30px}
 .so{font-size:22px;font-weight:600;margin:4px 0}.phu{font-weight:600;margin:0 0 4px}.mo{color:var(--mo);font-size:14px}a{color:var(--duong)}
 .canh{border:2px solid #d03b3b;margin-top:12px;font-weight:600}
+details.the{margin:12px 0}details.the>summary{cursor:pointer}.hd ol{padding-left:20px;margin:8px 0}.hd li{margin:4px 0}
+.tin{border-left:4px solid var(--duong)}.tom{margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--vien)}
+.dau-the{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.hoi{flex-basis:auto}.hoi[open]{flex-basis:100%}.hoi>summary,.nut{list-style:none;display:inline-grid;place-items:center;
+width:26px;height:26px;border-radius:50%;border:1px solid var(--vien);cursor:pointer;font-weight:600;color:var(--mo)}
+.hoi>summary::-webkit-details-marker{display:none}.hoi[open]>summary{float:right}
+.hoi p{margin:6px 0;font-size:14px}dt{font-weight:600;margin-top:8px}dd{margin:0;color:var(--mo)}
 .bieu{position:relative;margin:8px 0 2px}svg{width:100%;height:56px;display:block}
 polyline{fill:none;stroke:var(--duong);stroke-width:2;vector-effect:non-scaling-stroke}
 .vach{position:absolute;top:0;bottom:0;width:1px;background:var(--mo);display:none}
@@ -480,11 +487,156 @@ def cham_mau(mau):
     return f'<span class="cham {mau or ""}"></span>{mau or "Chưa có"}'
 
 
-def the_chi_so(ten, k, bay_gio):
+# ---------- Hướng dẫn cho người mới ----------
+# Mỗi chỉ số: (là gì, vì sao ảnh hưởng chứng khoán, màu nghĩa là gì). Màu khớp đúng các hàm cham_* ở trên.
+GIAI_THICH = {
+    "on": ("Lãi suất các ngân hàng cho nhau vay trong một đêm.",
+           "Lãi này tăng nghĩa là tiền trong hệ thống ngân hàng đang thiếu; tiền chảy vào chứng khoán thường ít đi.",
+           "Dưới 4% xanh, 4% đến dưới 6% vàng, từ 6% đỏ."),
+    "ty_gia": ("Giá một đô la Mỹ tính bằng tiền đồng (giá bán của Vietcombank).",
+               "USD tăng nhanh làm nhà đầu tư nước ngoài lỗ khi đổi tiền, dễ bán cổ phiếu; Ngân hàng Nhà nước có thể phải hút tiền về.",
+               "Đỏ nếu USD tăng hơn 2% trong 1 tháng hoặc hơn 3% trong 3 tháng; vàng nếu tăng hơn 1% trong 3 tháng; còn lại xanh."),
+    "lai_suat": ("Lãi ngân hàng trả cho tiền gửi và lấy khi cho vay.",
+                 "Lãi gửi cao thì nhiều người để tiền ở ngân hàng thay vì mua cổ phiếu; lãi vay cao làm doanh nghiệp lãi ít đi.",
+                 "Giảm hoặc đi ngang xanh, nhích lên vàng, tăng liên tục đỏ."),
+    "tin_dung": ("Tổng tiền ngân hàng cho vay tăng bao nhiêu so với đầu năm.",
+                 "Tín dụng tăng đều là tiền đang được bơm vào nền kinh tế; tín dụng bị siết thì doanh nghiệp và nhà đầu tư thiếu vốn.",
+                 "Xanh nếu đạt từ 75% mục tiêu năm và được nới hạn mức; vàng nếu từ 60%; thấp hơn là đỏ."),
+    "cpi": ("Mức tăng giá hàng hóa, dịch vụ so với cùng kỳ năm trước (lạm phát).",
+            "Lạm phát cao buộc Ngân hàng Nhà nước giữ lãi suất cao, không tốt cho cổ phiếu.",
+            "Đỏ nếu vượt mục tiêu và còn tăng; vàng nếu vượt mục tiêu hoặc tăng hơn 0,3 điểm % so tháng trước; còn lại xanh."),
+    "fed": ("Lãi suất của Ngân hàng Trung ương Mỹ (Fed) và chỉ số sức mạnh đồng USD (DXY).",
+            "Fed tăng lãi hoặc USD mạnh lên thì tiền rút khỏi các thị trường mới nổi như Việt Nam, tỷ giá chịu áp lực.",
+            "Đỏ nếu Fed tăng lãi trong 90 ngày qua hoặc DXY tăng hơn 4% trong 3 tháng; vàng nếu lãi Fed từ 3,5% hoặc DXY tăng hơn 1,5%; còn lại xanh."),
+    "dong_tien": ("Nhà đầu tư nước ngoài mua hay bán ròng, và khối lượng giao dịch so với bình thường.",
+                  "Thanh khoản cạn khi giá vẫn tăng là dấu hiệu đà tăng yếu; khối ngoại bán mạnh kéo giá các mã lớn.",
+                  "Đỏ nếu 20 phiên bán ròng nằm trong mức mạnh nhất 20% lịch sử, hoặc giá tăng mà khối lượng dưới 85% bình thường; "
+                  "vàng nếu bán ròng hoặc khối lượng dưới 90%; còn lại xanh."),
+    "dinh_gia": ("P/E: trả bao nhiêu đồng để mua 1 đồng lợi nhuận mỗi năm. P/B: giá so với tài sản ròng của doanh nghiệp.",
+                 "Số càng thấp thì cổ phiếu càng rẻ, rủi ro mua đắt càng thấp. Nhóm Vin có P/E rất cao nên làm số chung bị kéo lên.",
+                 "Xanh nếu P/E thấp hơn trung bình nhiều năm từ 10% trở lên; đỏ nếu cao hơn 15% và lãi suất đang tăng; còn lại vàng."),
+    "Xu hướng VN-Index": ("So giá hiện tại với giá trung bình 50 phiên (khoảng 2,5 tháng) và 200 phiên (khoảng 10 tháng).",
+                          "Giá nằm dưới cả hai đường trung bình thường là thị trường đang trong xu hướng giảm.",
+                          "Trên cả hai xanh, dưới một đường vàng, dưới cả hai đỏ."),
+    "Mức giảm từ đỉnh": ("VN-Index đang thấp hơn mức cao nhất trong 1 năm bao nhiêu phần trăm.",
+                         "Cho biết thị trường đã giảm sâu đến đâu.", "Giảm dưới 10% xanh, từ 10% vàng, từ 20% đỏ."),
+    "Độ biến động": ("Giá dao động lên xuống mạnh hay yếu trong 20 phiên gần nhất, quy ra mức một năm.",
+                     "Dao động mạnh thường đi kèm lúc thị trường hoảng loạn.", "Dưới 20% xanh, từ 20% vàng, từ 30% đỏ."),
+    "Sức mạnh giá (RSI 14)": ("Thang 0 đến 100 đo giá tăng hay giảm nhiều hơn trong 14 phiên.",
+                              "Trên 70 là mua quá đà, dễ chỉnh; dưới 30 là bán quá đà, dễ hồi.",
+                              "Từ 30 đến dưới 70 xanh, ngoài khoảng đó vàng."),
+    "Chênh lệch phái sinh VN30": ("Giá hợp đồng tương lai VN30 so với chỉ số VN30 thật.",
+                                  "Phái sinh thấp hơn nhiều là nhà đầu tư đang bi quan về giá sắp tới.",
+                                  "Thấp hơn từ 0,3% vàng, từ 1% đỏ."),
+    "Chỉ số S&P 500 (Mỹ), mức giảm từ đỉnh": ("Chỉ số 500 công ty lớn nhất Mỹ thấp hơn đỉnh 1 năm bao nhiêu.",
+                                              "Chứng khoán Mỹ giảm mạnh thường kéo theo các thị trường khác.",
+                                              "Giảm dưới 10% xanh, từ 10% vàng, từ 20% đỏ."),
+    "VIX": ("Chỉ số \"sợ hãi\" của chứng khoán Mỹ.", "VIX cao là nhà đầu tư toàn cầu đang lo lắng, dễ bán tài sản rủi ro.",
+            "Dưới 20 xanh, từ 20 vàng, từ 30 đỏ."),
+    "Lợi suất trái phiếu Mỹ 10 năm": ("Lãi chính phủ Mỹ trả khi vay 10 năm.",
+                                      "Lợi suất này tăng nhanh thì tiền toàn cầu ưu tiên về Mỹ, cổ phiếu nơi khác kém hấp dẫn.",
+                                      "Tăng dưới 0,2 điểm % trong 3 tháng xanh, từ 0,2 vàng, từ 0,5 đỏ."),
+    "Giá dầu Brent": ("Giá dầu thô thế giới.", "Dầu tăng mạnh đẩy lạm phát và chi phí doanh nghiệp lên.",
+                      "Tăng dưới 10% trong 3 tháng xanh, từ 10% vàng, từ 20% đỏ."),
+    "Chứng khoán Trung Quốc (Thượng Hải)": ("Chỉ số chứng khoán Thượng Hải.",
+                                            "Trung Quốc là bạn hàng lớn nhất của Việt Nam; thị trường này yếu là dấu hiệu kinh tế khu vực yếu.",
+                                            "Giảm dưới 5% trong 3 tháng xanh, từ 5% vàng, từ 10% đỏ."),
+    "Giá vàng thế giới": ("Giá vàng tính bằng USD mỗi ounce.",
+                          "Vàng tăng mạnh thường là lúc nhà đầu tư tìm nơi trú ẩn. Chỉ để theo dõi, không chấm màu.", "Không chấm màu."),
+    "Tăng trưởng GDP": ("Tốc độ tăng của toàn bộ nền kinh tế so với cùng kỳ năm trước.",
+                        "Kinh tế tăng nhanh thì doanh nghiệp bán được nhiều hàng, lợi nhuận tăng.", "Tăng tốc xanh."),
+    "PMI sản xuất": ("Khảo sát các nhà máy: trên 50 là sản xuất mở rộng, dưới 50 là thu hẹp.",
+                     "Báo sớm sức khỏe sản xuất và xuất khẩu.", "Từ 50 xanh, 48 đến dưới 50 vàng, dưới 48 đỏ."),
+    "Vốn FDI thực hiện": ("Tiền doanh nghiệp nước ngoài thực sự giải ngân đầu tư vào Việt Nam.",
+                          "Cho thấy niềm tin dài hạn của nhà đầu tư nước ngoài và hỗ trợ tỷ giá.", "Tăng xanh, giảm vàng."),
+    "Cán cân thương mại": ("Xuất khẩu trừ nhập khẩu. Dương là xuất siêu, âm là nhập siêu.",
+                           "Xuất siêu mang ngoại tệ về, giúp tỷ giá ổn định.", "Lũy kế nhập siêu là vàng."),
+    "Dư nợ margin toàn thị trường": ("Tổng tiền nhà đầu tư vay công ty chứng khoán để mua cổ phiếu.",
+                                     "Margin quá cao thì khi giá giảm dễ bị bán giải chấp dây chuyền, giá rơi nhanh hơn.",
+                                     "Cao kỷ lục là vàng."),
+    "Nâng hạng thị trường (FTSE)": ("Việt Nam được xếp lên nhóm thị trường mới nổi.",
+                                    "Các quỹ theo chỉ số thị trường mới nổi phải mua cổ phiếu Việt Nam. Chỉ để theo dõi.",
+                                    "Không chấm màu."),
+}
+
+TEN_NGAN = {"on": "lãi suất qua đêm", "ty_gia": "tỷ giá", "lai_suat": "lãi gửi và vay", "tin_dung": "tín dụng",
+            "cpi": "lạm phát", "fed": "Fed và đồng USD", "dong_tien": "dòng tiền khối ngoại",
+            "dinh_gia": "định giá"}
+
+TU_DIEN = [
+    ("P/E", "Giá cổ phiếu chia lợi nhuận mỗi cổ phiếu trong 1 năm. P/E 10 nghĩa là trả 10 đồng cho 1 đồng lợi nhuận."),
+    ("P/B", "Giá cổ phiếu chia giá trị sổ sách (tài sản trừ nợ). Dưới 1 là mua rẻ hơn giá trị sổ sách."),
+    ("VN-Index", "Chỉ số đo giá chung của các cổ phiếu trên sàn TP.HCM (HOSE)."),
+    ("Fed", "Ngân hàng Trung ương Mỹ, quyết định lãi suất đồng USD."),
+    ("DXY", "Chỉ số đo sức mạnh của USD so với 6 đồng tiền lớn."),
+    ("Khối ngoại", "Nhà đầu tư nước ngoài. \"Bán ròng\" là bán nhiều hơn mua."),
+    ("Thanh khoản", "Lượng cổ phiếu (hoặc tiền) được mua bán trong phiên. Thanh khoản cao là thị trường sôi động."),
+    ("Margin", "Tiền vay công ty chứng khoán để mua cổ phiếu. Lời lỗ đều bị khuếch đại."),
+    ("Giải chấp", "Công ty chứng khoán tự bán cổ phiếu của người vay khi giá giảm quá mức cho phép."),
+    ("Đường trung bình", "Giá trung bình của N phiên gần nhất, dùng để xem xu hướng tăng hay giảm."),
+    ("RSI", "Thang 0 đến 100 đo đà tăng giảm gần đây. Trên 70 là mua quá đà, dưới 30 là bán quá đà."),
+    ("Phái sinh", "Hợp đồng đặt cược giá chỉ số VN30 ở một ngày trong tương lai."),
+    ("PMI", "Chỉ số khảo sát nhà máy. Trên 50 là sản xuất đang mở rộng."),
+    ("FDI", "Vốn doanh nghiệp nước ngoài đầu tư trực tiếp (xây nhà máy, góp vốn) vào Việt Nam."),
+    ("Tỷ trọng", "Phần trăm tiền đầu tư đang nằm trong cổ phiếu. Đèn chỉ gợi ý tăng giảm tỷ trọng, không mua hết hay bán hết."),
+]
+
+
+def hop_hoi(gt):
+    if not gt:
+        return ""
+    la, vi, mau = gt
+    return (f'<details class="hoi"><summary aria-label="Giải thích chỉ số này">?</summary>'
+            f'<p><b>Là gì:</b> {e(la)}</p><p><b>Vì sao quan trọng:</b> {e(vi)}</p><p><b>Màu:</b> {e(mau)}</p></details>')
+
+
+def noi_danh_sach(ds):
+    return ds[0] if len(ds) == 1 else ", ".join(ds[:-1]) + " và " + ds[-1]
+
+
+def cau_tom_tat(ket_qua):
+    """Một đoạn lời thường, ghép từ đúng màu của 8 chỉ số chính."""
+    theo_mau = {m: [TEN_NGAN[ma] for ma, k in ket_qua.items() if k["mau"] == m] for m in (XANH, VANG, DO)}
+    cau = [f"Hôm nay {len(theo_mau[XANH])}/8 chỉ số chính ở mức tốt."]
+    if theo_mau[DO]:
+        cau.append(f"Đáng lo nhất: {noi_danh_sach(theo_mau[DO])}.")
+    if theo_mau[VANG]:
+        cau.append(f"Cần để ý: {noi_danh_sach(theo_mau[VANG])}.")
+    dg = ket_qua["dinh_gia"]["mau"]
+    if dg:
+        cau.append({XANH: "Cổ phiếu đang rẻ so với trung bình nhiều năm.",
+                    VANG: "Giá cổ phiếu đang quanh hoặc trên mức trung bình nhiều năm.",
+                    DO: "Cổ phiếu đang đắt so với trung bình nhiều năm."}[dg])
+    return " ".join(cau)
+
+
+HUONG_DAN = """<details class="the hd"><summary><b>Mới xem lần đầu? Bấm để đọc hướng dẫn 1 phút</b></summary>
+<ol><li><b>Nhìn đèn lớn.</b> Xanh: thị trường thuận lợi. Vàng: nên thận trọng. Đỏ: nên giảm rủi ro.</li>
+<li><b>Đọc câu hành động gợi ý</b> ngay dưới đèn. Đèn chỉ gợi ý tăng hay giảm <i>tỷ trọng</i> cổ phiếu, không bảo mua hết hay bán hết.</li>
+<li><b>Muốn biết vì sao</b> thì xem từng thẻ chỉ số bên dưới. Bấm nút <span class="nut">?</span> trên thẻ để đọc giải thích.</li></ol>
+<p class="mo">Đèn tổng chấm từ 8 chỉ số chính, mỗi chỉ số 0 đến 2 điểm (xanh 0, vàng 1, đỏ 2). Đèn chỉ đổi màu khi
+hai tuần liên tiếp cho cùng kết quả, để tránh mua bán theo tin nhiễu.</p></details>"""
+
+TIN_CAY = """<details class="the tin"><summary><b>Đèn này đáng tin đến đâu?</b></summary>
+<p>Ngày 16/12/2026 đèn được thử lại trên dữ liệu thật từ 3/2019 đến 12/2026 (405 tuần, 7 nhịp VN-Index giảm từ 10% trở lên).
+Chỉ thử được 4 trên 8 chỉ số, vì 4 chỉ số nhập tay không có số liệu lịch sử tự động.</p>
+<ul><li><b>Đèn chưa báo trước được các nhịp giảm.</b> Trong các nhịp giảm, tỷ trọng cổ phiếu theo đèn trung bình 56%, gần như lúc bình thường (57%).</li>
+<li>Chỉ riêng <b>Fed và đồng USD</b> có ích: sau các tuần đỏ, VN-Index 3 tháng sau trung bình giảm 1,8%; sau tuần xanh tăng 2,9%.</li>
+<li><b>Khối ngoại</b> cho kết quả ngược: sau tuần đỏ thị trường lại tăng nhiều hơn.</li></ul>
+<p>Vì vậy hãy dùng đèn để <b>giữ kỷ luật</b> (không vay margin khi đèn vàng, không dồn hết tiền khi đèn đỏ), không phải để đoán đỉnh đáy.
+<a href="qua-khu.html">Xem biểu đồ thử với quá khứ</a>.</p></details>"""
+
+
+def tu_dien():
+    return ('<details class="the"><summary><b>Từ điển nhỏ</b></summary><dl>'
+            + "".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in TU_DIEN) + "</dl></details>")
+
+
+def the_chi_so(ten, k, bay_gio, gt=None):
     cu = k["ngay"] and (bay_gio.date() - k["ngay"]).days > k["han"]
     nguon = f'Nguồn: <a href="{e(k["url"])}">{e(k["nguon"])}</a> · số ngày {ngay_vn(k["ngay"])}' if k["ngay"] else ""
     mau = cham_mau(k["mau"]) if k["mau"] or not k["ngay"] else '<span class="cham"></span>Theo dõi'
-    return (f'<div class="the"><div>{mau} · {e(ten)}</div>'
+    return (f'<div class="the"><div class="dau-the"><div>{mau} · {e(ten)}</div>{hop_hoi(gt)}</div>'
             f'<div class="so">{e(k["so"])}</div>'
             + (f'<div class="phu">{e(k["phu"])}</div>' if k.get("phu") else "")
             + f'<div class="mo">{e(k["ly_do"])}</div>{bieu_do(k["chuoi"])}'
@@ -497,18 +649,20 @@ def phan_bo_sung(nhom, bay_gio):
     ra = (f'<h2>Chỉ số bổ sung (không cộng vào 16 điểm)</h2><div class="the">{cham_mau(DO)}: <b>{mau.count(DO)}</b> · '
           f'{cham_mau(VANG)}: <b>{mau.count(VANG)}</b> · {cham_mau(XANH)}: <b>{mau.count(XANH)}</b></div>')
     for ten_nhom, ds in nhom.items():
-        ra += f'<h2>{e(ten_nhom)}</h2><div class="luoi">' + "".join(the_chi_so(t, k, bay_gio) for t, k in ds) + "</div>"
+        ra += f'<h2>{e(ten_nhom)}</h2><div class="luoi">' + "".join(the_chi_so(t, k, bay_gio, GIAI_THICH.get(t)) for t, k in ds) + "</div>"
     return ra
 
 
 def dung_trang(ket_qua, diem, moi, xac_nhan, nhat_ky, tay, bay_gio, nhom):
     du = moi is not None
     canh = du and all(ket_qua[m]["mau"] == DO for m in BAO_SOM)
-    the = [the_chi_so(TEN[ma] + (" · báo sớm" if ma in BAO_SOM else ""), k, bay_gio) for ma, k in ket_qua.items()]
+    the = [the_chi_so(TEN[ma] + (" · báo sớm" if ma in BAO_SOM else ""), k, bay_gio, GIAI_THICH[ma])
+           for ma, k in ket_qua.items()]
     t = tay["ty_trong"]
     if du:
         dau = (f'<div class="the to"><span class="cham {xac_nhan}"></span> <b>Đèn {xac_nhan}</b>'
                f'<div class="so">{diem}/16 điểm</div><div>{e(HANH_DONG[xac_nhan])}</div>'
+               f'<p class="tom">{e(cau_tom_tat(ket_qua))}</p>'
                f'<div class="mo">Ví dụ tỷ trọng (chưa phải của bạn): tối đa {t["toi_da"]}% cổ phiếu; khi đèn đỏ giảm còn {t["khi_do"]}%.</div>'
                + (f'<div class="mo">Kỳ này chấm ra đèn {moi}, chờ kỳ sau xác nhận.</div>' if moi != xac_nhan else "")
                + "</div>")
@@ -526,13 +680,16 @@ def dung_trang(ket_qua, diem, moi, xac_nhan, nhat_ky, tay, bay_gio, nhom):
 <style>{KIEU}</style></head><body><main>
 <h1>Đèn giao thông thị trường</h1>
 <p class="mo">Cập nhật lúc {bay_gio:%H:%M} ngày {ngay_vn(bay_gio.date())} (giờ Việt Nam). Số liệu theo lần cập nhật này, không chạy từng giây.</p>
+{HUONG_DAN}
 {dau}
 {'<div class="the canh">CẢNH BÁO NẶNG: cả ba chỉ số báo sớm đều đỏ.</div>' if canh else ''}
+{TIN_CAY}
 <h2>8 chỉ số</h2><div class="luoi">{''.join(the)}</div>
 {phan_bo_sung(nhom, bay_gio)}
 <h2>Nhật ký theo tuần</h2><div class="the"><table><tr><th>Tuần</th><th>Điểm</th><th>Đèn chấm</th><th>Đèn xác nhận</th></tr>{dong}</table></div>
 <h2>Dấu hiệu bổ sung (không cộng điểm)</h2><div class="the"><table>{hieu}</table></div>
-<p class="mo">Xanh 0–4 điểm, Vàng 5–9, Đỏ 10–16. Ngưỡng chấm từng chỉ số là giả định ban đầu, chưa kiểm chứng bằng dữ liệu quá khứ.
+<h2>Từ điển</h2>{tu_dien()}
+<p class="mo">Xanh 0–4 điểm, Vàng 5–9, Đỏ 10–16. Ngưỡng chấm từng chỉ số là giả định ban đầu; xem phần "Đèn này đáng tin đến đâu" ở trên.
 Đèn chỉ nhắc kỷ luật, không dự báo đỉnh đáy, không phải lời khuyên đầu tư. Quyết định mua bán là của bạn.</p>
 </main><script>{KICH_BAN}</script></body></html>"""
 

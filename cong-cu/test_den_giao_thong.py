@@ -41,6 +41,22 @@ class QuyTac(unittest.TestCase):
         self.assertAlmostEqual(pb, 60 / 40)
         self.assertAlmostEqual(ty, 40)
 
+    def test_moi_chi_so_chinh_co_giai_thich(self):
+        for ma in d.TEN:
+            self.assertEqual(len(d.GIAI_THICH[ma]), 3)
+            self.assertIn(ma, d.TEN_NGAN)
+
+    def test_cau_tom_tat(self):
+        kq = {ma: {"mau": d.XANH} for ma in d.TEN}
+        kq["fed"]["mau"] = d.DO
+        kq["on"]["mau"] = d.VANG
+        kq["dong_tien"]["mau"] = d.VANG
+        cau = d.cau_tom_tat(kq)
+        self.assertIn("5/8", cau)
+        self.assertIn("Đáng lo nhất: Fed và đồng USD.", cau)
+        self.assertIn("lãi suất qua đêm và dòng tiền khối ngoại", cau)
+        self.assertIn("rẻ", cau)
+
     def test_doi_phan_tram(self):
         chuoi = [(dt.date(2026, 1, 1), 100), (dt.date(2026, 2, 1), 110)]
         self.assertAlmostEqual(d.doi_phan_tram(chuoi, 28), 10)

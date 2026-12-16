@@ -45,7 +45,7 @@ jobs:
           cd chung-khoan/den-giao-thong
           for f in nhat-ky.csv trang-thai.json; do if [ -f $f ]; then git add -f $f; fi; done
           git diff --cached --quiet || (git commit -m "Cap nhat nhat ky" && git push)
-      - run: mkdir _site && cp chung-khoan/den-giao-thong/trang.html _site/index.html
+      - run: mkdir _site && cp chung-khoan/den-giao-thong/trang.html _site/index.html && cp chung-khoan/den-giao-thong/kiem-tra-qua-khu.html _site/qua-khu.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

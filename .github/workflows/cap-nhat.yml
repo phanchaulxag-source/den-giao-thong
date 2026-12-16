@@ -4,6 +4,11 @@ on:
     - cron: "0 1 * * 1-5"    # 08:00 gio Viet Nam
     - cron: "30 8 * * 1-5"   # 15:30 gio Viet Nam
   workflow_dispatch:
+    inputs:
+      thu_email:
+        description: "Gui mot email thu"
+        type: boolean
+        default: false
   push:
     paths: ["cong-cu/**", "chung-khoan/den-giao-thong/so-lieu-tay.json"]
 permissions:
@@ -30,6 +35,9 @@ jobs:
         run: |
           f=chung-khoan/den-giao-thong/thong-bao.md
           if [ -f "$f" ]; then gh issue create --title "$(head -n 1 $f)" --body-file "$f"; fi
+          if [ "${{ inputs.thu_email }}" = "true" ]; then
+            gh issue create --title "Thu canh bao den giao thong" --body "Email thu. Khi den doi mau ban se nhan email giong the nay."
+          fi
       - name: Luu nhat ky
         run: |
           git config user.name "cap-nhat-tu-dong"

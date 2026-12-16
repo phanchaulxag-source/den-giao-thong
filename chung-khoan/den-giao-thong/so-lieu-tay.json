@@ -1,0 +1,107 @@
+{
+  "_ghi_chu": "Các số chưa lấy tự động được. Ngày lấy: 2026-12-16. Sửa số và ngày khi có công bố mới.",
+  "on": {
+    "lai_suat": 5.29,
+    "ngay": "2026-12-14",
+    "nguon": "Ngân hàng Nhà nước",
+    "url": "https://sbv.gov.vn/vi/l%C3%A3i-su%E1%BA%A5t1"
+  },
+  "lai_suat": {
+    "huong": "giam",
+    "mo_ta": "Lãi suất huy động giảm nhẹ hoặc đi ngang trong tháng 11; chưa xem riêng lãi vay",
+    "ngay": "2026-11-30",
+    "nguon": "Dân trí",
+    "url": "https://dantri.com.vn/kinh-doanh/9-ngan-hang-giam-lai-suat-huy-dong-trong-thang-11-20261130112411962.htm"
+  },
+  "tin_dung": {
+    "tang_tu_dau_nam": 14.4,
+    "muc_tieu": 15.0,
+    "noi_room": true,
+    "ngay": "2026-11-30",
+    "nguon": "VietnamBiz, dẫn Ngân hàng Nhà nước",
+    "url": "https://vietnambiz.vn/nhnn-tang-truong-tin-dung-den-cuoi-thang-11-dat-144-2026122214133130.htm"
+  },
+  "cpi": {
+    "cung_ky": 3.14,
+    "cung_ky_thang_truoc": 5.09,
+    "muc_tieu": 4.5,
+    "ngay": "2026-12-03",
+    "nguon": "VietnamPlus, dẫn Cục Thống kê (CPI tháng 11)",
+    "url": "https://www.vietnamplus.vn/chi-so-gia-tieu-dung-thang-112026-giam-141-do-gia-xang-dau-the-gioi-ha-nhiet-post1152054.vnp"
+  },
+  "dau_hieu": {
+    "Ai cũng bàn về chứng khoán": null,
+    "Số tài khoản mới tăng vọt": null,
+    "Margin tăng rất nhanh": null,
+    "Cổ phiếu xấu tăng mạnh hơn cổ phiếu tốt": null,
+    "Tin xấu dồn dập nhưng thanh khoản cạn dần": null,
+    "Lãi suất bắt đầu giảm": null,
+    "Tâm lý rất bi quan": null
+  },
+  "ty_trong": {
+    "toi_da": 70,
+    "khi_do": 40
+  },
+  "bo_sung": [
+    {
+      "ten": "Tăng trưởng GDP",
+      "mau": "Xanh",
+      "so": "9,95% (quý 3/2026)",
+      "ly_do": "Cao hơn quý 2 (8,81%). Quy tắc: tăng tốc là xanh",
+      "ngay": "2026-10-03",
+      "han": 110,
+      "nguon": "MekongASEAN, dẫn Cục Thống kê",
+      "url": "https://mekongasean.vn/gdp-quy-iii2026-cua-viet-nam-tang-995-60268.html"
+    },
+    {
+      "ten": "PMI sản xuất",
+      "mau": "Xanh",
+      "so": "52,1 điểm (tháng 11)",
+      "ly_do": "Tháng trước 52,3. Từ 50 xanh, 48 đến dưới 50 vàng, dưới 48 đỏ",
+      "ngay": "2026-12-01",
+      "han": 40,
+      "nguon": "Đại biểu Nhân dân, dẫn S&P Global",
+      "url": "https://daibieunhandan.vn/san-xuat-viet-nam-cai-thien-thang-thu-17-lien-tiep-10445685.html"
+    },
+    {
+      "ten": "Vốn FDI thực hiện",
+      "mau": "Xanh",
+      "so": "26,8 tỷ USD (11 tháng)",
+      "ly_do": "Tăng 13,6% so cùng kỳ. Quy tắc: tăng là xanh, giảm là vàng",
+      "ngay": "2026-11-30",
+      "han": 45,
+      "nguon": "VTV, dẫn Cục Thống kê",
+      "url": "https://vtv.vn/von-fdi-thuc-hien-11-thang-nam-2026-dat-268-ty-usd-cao-nhat-5-nam-100261203110756085.htm"
+    },
+    {
+      "ten": "Cán cân thương mại",
+      "mau": "Vàng",
+      "so": "Nhập siêu 7,81 tỷ USD (11 tháng)",
+      "ly_do": "Riêng tháng 11 xuất siêu. Quy tắc: lũy kế nhập siêu là vàng",
+      "ngay": "2026-11-30",
+      "han": 45,
+      "nguon": "VOV, dẫn Cục Thống kê",
+      "url": "http://vov.vn/kinh-te/xuat-nhap-khau-viet-nam-tang-truong-hon-35-quy-mo-vuot-1137-ty-usd-post1355206.vov"
+    },
+    {
+      "ten": "Dư nợ margin toàn thị trường",
+      "mau": "Vàng",
+      "so": "Hơn 457.500 tỷ đồng (cuối quý 3)",
+      "ly_do": "Cao kỷ lục, trong khi thanh khoản giảm mạnh: rủi ro bán giải chấp",
+      "ngay": "2026-09-30",
+      "han": 120,
+      "nguon": "Pháp luật VN, dẫn FiinTrade",
+      "url": "https://doanhnhan.baophapluat.vn/du-no-margin-lap-ky-luc-hon-457-500-ty-dong-khi-thanh-khoan-giam-hon-60-chuyen-gia-canh-bao-rui-ro-giai-chap.html"
+    },
+    {
+      "ten": "Nâng hạng thị trường (FTSE)",
+      "mau": null,
+      "so": "Lên mới nổi thứ cấp",
+      "ly_do": "Lịch hiệu lực từ 21/09/2026, đưa vào chỉ số theo nhiều giai đoạn sang 2027",
+      "ngay": "2026-09-17",
+      "han": 400,
+      "nguon": "The Investor",
+      "url": "https://theinvestor.vn/ftse-russell-confirms-vietnams-market-status-upgrade-to-secondary-emerging-from-sept-21-d18799.html"
+    }
+  ]
+}

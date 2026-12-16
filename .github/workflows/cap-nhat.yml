@@ -1,0 +1,44 @@
+name: Cap nhat den giao thong
+on:
+  schedule:
+    - cron: "0 1 * * 1-5"    # 08:00 gio Viet Nam
+    - cron: "30 8 * * 1-5"   # 15:30 gio Viet Nam
+  workflow_dispatch:
+  push:
+    paths: ["cong-cu/**", "chung-khoan/den-giao-thong/so-lieu-tay.json"]
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+concurrency: cap-nhat
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s cong-cu -p "test_den*.py"
+      - run: python cong-cu/den_giao_thong.py
+      - name: Gui canh bao khi den doi mau
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=chung-khoan/den-giao-thong/thong-bao.md
+          if [ -f "$f" ]; then gh issue create --title "$(head -n 1 $f)" --body-file "$f"; fi
+      - name: Luu nhat ky
+        run: |
+          git config user.name "cap-nhat-tu-dong"
+          git config user.email "actions@users.noreply.github.com"
+          cd chung-khoan/den-giao-thong
+          for f in nhat-ky.csv trang-thai.json; do if [ -f $f ]; then git add -f $f; fi; done
+          git diff --cached --quiet || (git commit -m "Cap nhat nhat ky" && git push)
+      - run: mkdir _site && cp chung-khoan/den-giao-thong/trang.html _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4

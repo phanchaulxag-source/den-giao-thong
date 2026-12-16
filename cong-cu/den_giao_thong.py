@@ -175,20 +175,53 @@ def lay_dong_tien(bay_gio):
                 nguon="VNDirect (kênh dữ liệu không chính thức)", url="https://dstock.vndirect.com.vn/")
 
 
+NHOM_VIN = ("VIC", "VHM", "VRE", "VPL")
+
+
+def bo_nhom(von_hoa, pe, pb, nhom):
+    """P/E, P/B của cả thị trường sau khi bỏ một nhóm mã.
+
+    nhom: [(vốn hóa, P/E, P/B)]. Lợi nhuận = vốn hóa / P/E, vốn chủ = vốn hóa / P/B.
+    Trả về (P/E, P/B, tỷ trọng vốn hóa của nhóm, %).
+    """
+    mv = sum(m for m, _, _ in nhom)
+    ln = von_hoa / pe - sum(m / p for m, p, _ in nhom)
+    vcs = von_hoa / pb - sum(m / b for m, _, b in nhom)
+    return (von_hoa - mv) / ln, (von_hoa - mv) / vcs, mv / von_hoa * 100
+
+
 def lay_dinh_gia(lai_suat_tang):
-    def chuoi(ma):
+    def chuoi(ma, code="VNINDEX"):
         d = tai("https://api-finfo.vndirect.com.vn/v4/ratios?q=ratioCode:"
-                f"{ma}~code:VNINDEX&sort=reportDate:desc&size=3000")["data"]
+                f"{ma}~code:{code}&sort=reportDate:desc&size=3000")["data"]
         return sorted((dt.date.fromisoformat(x["reportDate"]), x["value"]) for x in d)
 
     pe, pb = chuoi("PRICE_TO_EARNINGS"), chuoi("PRICE_TO_BOOK")
     tb = statistics.mean(v for _, v in pe)
     tb_pb = statistics.mean(v for _, v in pb)
-    return dict(mau=cham_dinh_gia(pe[-1][1], tb, lai_suat_tang),
-                so=f"P/E {pe[-1][1]:.1f} · P/B {pb[-1][1]:.2f}",
-                ly_do=f"Trung bình từ {pe[0][0].year}: P/E {tb:.1f}, P/B {tb_pb:.2f} (đèn chấm theo P/E)",
-                ngay=pe[-1][0], chuoi=pe, nguon="VNDirect (kênh dữ liệu không chính thức)",
-                url="https://dstock.vndirect.com.vn/")
+    ket_qua = dict(mau=cham_dinh_gia(pe[-1][1], tb, lai_suat_tang),
+                   so=f"P/E {pe[-1][1]:.1f} · P/B {pb[-1][1]:.2f}",
+                   ly_do=f"Trung bình từ {pe[0][0].year}: P/E {tb:.1f}, P/B {tb_pb:.2f} (đèn chấm theo P/E)",
+                   ngay=pe[-1][0], chuoi=pe, nguon="VNDirect (kênh dữ liệu không chính thức)",
+                   url="https://dstock.vndirect.com.vn/")
+    try:
+        bang = {"VNINDEX": [dict(chuoi(r)) for r in ("MARKETCAP", "PRICE_TO_EARNINGS", "PRICE_TO_BOOK")]}
+        for ma in NHOM_VIN:
+            bang[ma] = [dict(chuoi(r, ma)) for r in ("MARKETCAP", "PRICE_TO_EARNINGS", "PRICE_TO_BOOK")]
+        ngay_co = sorted(set(bang["VNINDEX"][0]) & set(bang["VNINDEX"][1]) & set(bang["VNINDEX"][2]))
+        lich_su = []
+        for n in ngay_co:
+            # mã chưa niêm yết ở ngày đó (như VPL trước 5/2025) thì không có trong nhóm
+            nhom = [tuple(c[n] for c in bang[ma]) for ma in NHOM_VIN if all(n in c for c in bang[ma])]
+            lich_su.append((n, *bo_nhom(*(c[n] for c in bang["VNINDEX"]), nhom)))
+        n, pe_bo, pb_bo, ty = lich_su[-1]
+        tb_bo = statistics.mean(x[1] for x in lich_su)
+        ket_qua["phu"] = (f"Bỏ nhóm Vin ({', '.join(NHOM_VIN)}, chiếm {ty:.0f}% vốn hóa): P/E {pe_bo:.1f} · "
+                          f"P/B {pb_bo:.2f}. Trung bình từ {lich_su[0][0].year}: P/E {tb_bo:.1f}")
+    except Exception as loi:
+        print(f"Không tính được P/E bỏ nhóm Vin: {loi}")
+        ket_qua["phu"] = "Bỏ nhóm Vin: chưa tính được, chạy lại sau"
+    return ket_qua
 
 
 def tu_tay(tay):
@@ -403,7 +436,7 @@ main{max-width:960px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0}h2{
 .cham{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:#898781}
 .Xanh{background:#0ca30c}.Vàng{background:#fab219}.Đỏ{background:#d03b3b}
 .to .cham{width:34px;height:34px;vertical-align:-7px}.to b{font-size:30px}
-.so{font-size:22px;font-weight:600;margin:4px 0}.mo{color:var(--mo);font-size:14px}a{color:var(--duong)}
+.so{font-size:22px;font-weight:600;margin:4px 0}.phu{font-weight:600;margin:0 0 4px}.mo{color:var(--mo);font-size:14px}a{color:var(--duong)}
 .canh{border:2px solid #d03b3b;margin-top:12px;font-weight:600}
 .bieu{position:relative;margin:8px 0 2px}svg{width:100%;height:56px;display:block}
 polyline{fill:none;stroke:var(--duong);stroke-width:2;vector-effect:non-scaling-stroke}
@@ -452,7 +485,9 @@ def the_chi_so(ten, k, bay_gio):
     nguon = f'Nguồn: <a href="{e(k["url"])}">{e(k["nguon"])}</a> · số ngày {ngay_vn(k["ngay"])}' if k["ngay"] else ""
     mau = cham_mau(k["mau"]) if k["mau"] or not k["ngay"] else '<span class="cham"></span>Theo dõi'
     return (f'<div class="the"><div>{mau} · {e(ten)}</div>'
-            f'<div class="so">{e(k["so"])}</div><div class="mo">{e(k["ly_do"])}</div>{bieu_do(k["chuoi"])}'
+            f'<div class="so">{e(k["so"])}</div>'
+            + (f'<div class="phu">{e(k["phu"])}</div>' if k.get("phu") else "")
+            + f'<div class="mo">{e(k["ly_do"])}</div>{bieu_do(k["chuoi"])}'
             f'<div class="mo">{nguon}{" · nhập tay" if k.get("tay") else ""}'
             f'{" · <b>SỐ ĐÃ CŨ, cần cập nhật</b>" if cu else ""}</div></div>')
 

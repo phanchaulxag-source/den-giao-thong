@@ -34,6 +34,13 @@ class QuyTac(unittest.TestCase):
         self.assertAlmostEqual(d.sut_tu_dinh([100, 200, 150]), -25)
         self.assertEqual(d.the_so(1234.5, 1), "1.234,5")
 
+    def test_bo_nhom(self):
+        # thị trường: vốn hóa 100, lợi nhuận 10, vốn chủ 50; nhóm: vốn hóa 40, lợi nhuận 1, vốn chủ 10
+        pe, pb, ty = d.bo_nhom(100, 10, 2, [(40, 40, 4)])
+        self.assertAlmostEqual(pe, 60 / 9)
+        self.assertAlmostEqual(pb, 60 / 40)
+        self.assertAlmostEqual(ty, 40)
+
     def test_doi_phan_tram(self):
         chuoi = [(dt.date(2026, 1, 1), 100), (dt.date(2026, 2, 1), 110)]
         self.assertAlmostEqual(d.doi_phan_tram(chuoi, 28), 10)

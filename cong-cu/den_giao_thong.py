@@ -9,6 +9,7 @@ import html
 import json
 import pathlib
 import statistics
+import time
 import urllib.request
 
 GOC = pathlib.Path(__file__).resolve().parent.parent / "chung-khoan" / "den-giao-thong"
@@ -96,10 +97,17 @@ def den_xac_nhan(moi, ky_truoc, xac_nhan_truoc):
 
 
 # ---------- Lấy số liệu ----------
-def tai(url):
+def tai(url, lan=3):
+    """Tải JSON; lỗi mạng thì thử lại tối đa `lan` lần, cách nhau 5 giây."""
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.loads(r.read().decode("utf-8"))
+    for i in range(lan):
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except OSError:
+            if i == lan - 1:
+                raise
+            time.sleep(5)
 
 
 def phien_da_dong(ngay, bay_gio):
@@ -117,17 +125,24 @@ def doi_phan_tram(chuoi, ngay_lui):
 
 
 def lay_ty_gia(bay_gio):
-    chuoi = []
-    for lui in [98, 91, 84, 70, 56, 42, 35, 28, 21, 14, 7, 0]:
-        ngay = bay_gio.date() - dt.timedelta(days=lui)
-        d = tai(f"https://www.vietcombank.com.vn/api/exchangerates?date={ngay}")
-        ban = next(float(x["sell"]) for x in d["Data"] if x["currencyCode"] == "USD")
-        chuoi.append((ngay, ban))
+    try:
+        chuoi = []
+        for lui in [98, 91, 84, 70, 56, 42, 35, 28, 21, 14, 7, 0]:
+            ngay = bay_gio.date() - dt.timedelta(days=lui)
+            d = tai(f"https://www.vietcombank.com.vn/api/exchangerates?date={ngay}")
+            ban = next(float(x["sell"]) for x in d["Data"] if x["currencyCode"] == "USD")
+            chuoi.append((ngay, ban))
+        ten, nguon, url = "Giá bán USD", "Vietcombank", "https://www.vietcombank.com.vn/vi-VN/KHCN/Cong-cu-Tien-ich/Ty-gia"
+    except Exception as loi:
+        print(f"Vietcombank lỗi ({loi}), dùng Yahoo Finance thay thế")
+        r = tai("https://query1.finance.yahoo.com/v8/finance/chart/VND=X?range=6mo&interval=1d")["chart"]["result"][0]
+        chuoi = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), c)
+                 for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c]
+        ten, nguon, url = "Tỷ giá USD thị trường", "Yahoo Finance (dự phòng vì Vietcombank lỗi)", "https://finance.yahoo.com/quote/VND=X"
     m1, m3 = doi_phan_tram(chuoi, 28), doi_phan_tram(chuoi, 91)
     return dict(mau=cham_ty_gia(m1, m3), so=f"{chuoi[-1][1]:,.0f}".replace(",", "."),
-                ly_do=f"Giá bán USD đổi {m1:+.1f}% trong 1 tháng, {m3:+.1f}% trong 3 tháng",
-                ngay=chuoi[-1][0], chuoi=chuoi, nguon="Vietcombank",
-                url="https://www.vietcombank.com.vn/vi-VN/KHCN/Cong-cu-Tien-ich/Ty-gia")
+                ly_do=f"{ten} đổi {m1:+.1f}% trong 1 tháng, {m3:+.1f}% trong 3 tháng",
+                ngay=chuoi[-1][0], chuoi=chuoi, nguon=nguon, url=url)
 
 
 def lay_fed(bay_gio):

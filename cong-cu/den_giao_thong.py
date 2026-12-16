@@ -442,28 +442,47 @@ def bao_doi_den(den, diem):
 
 # ---------- Dựng trang ----------
 KIEU = """
-:root{--nen:#f4f4f1;--the:#fcfcfb;--chu:#0b0b0b;--mo:#55544f;--vien:#e2e1dc;--duong:#2a78d6}
-@media (prefers-color-scheme:dark){:root{--nen:#111110;--the:#1a1a19;--chu:#fff;--mo:#c3c2b7;--vien:#33332f;--duong:#3987e5}}
-*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.45 system-ui,sans-serif}
-main{max-width:960px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:24px 0 8px}
-.the{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:14px}
-.luoi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.cham{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:#898781}
-.Xanh{background:#0ca30c}.Vàng{background:#fab219}.Đỏ{background:#d03b3b}
-.to .cham{width:34px;height:34px;vertical-align:-7px}.to b{font-size:30px}
-.so{font-size:22px;font-weight:600;margin:4px 0}.phu{font-weight:600;margin:0 0 4px}.mo{color:var(--mo);font-size:14px}a{color:var(--duong)}
-.canh{border:2px solid #d03b3b;margin-top:12px;font-weight:600}
-details.the{margin:12px 0}details.the>summary{cursor:pointer}.hd ol{padding-left:20px;margin:8px 0}.hd li{margin:4px 0}
-.tin{border-left:4px solid var(--duong)}.tom{margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--vien)}
-.dau-the{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+:root{color-scheme:light;--nen:#f3f4f6;--the:#ffffff;--vien:#e3e6eb;--chu:#14171c;--mo:#566070;--nhan:#1d64d8;
+--xanh:#16884a;--vang:#9a6400;--do:#c8382f;--hop-den:#e6e8ec;--bong-tat:.16}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--nen:#0f1115;--the:#171a21;--vien:#262b36;--chu:#e8eaed;
+--mo:#9aa3b2;--nhan:#5b9cff;--xanh:#34c77b;--vang:#f2b84b;--do:#f2645a;--hop-den:#0b0d10;--bong-tat:.18}}
+*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px 40px}h1{font-size:22px;font-weight:600;margin:4px 0}
+h2{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mo);margin:28px 0 10px}
+a{color:var(--nhan)}.mo{color:var(--mo);font-size:14px}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:14px;padding:16px}
+.luoi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.hero{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;margin-top:14px}
+.cot-den{background:var(--hop-den);border-radius:36px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:9px;align-self:start}
+.bong{width:44px;height:44px;border-radius:50%;opacity:var(--bong-tat)}.bong.bat{opacity:1}
+.bong.do{background:var(--do)}.bong.vang{background:var(--vang)}.bong.xanh{background:var(--xanh)}
+.den-ten{font-size:30px;font-weight:600;line-height:1.2}.den-ten .mo{font-size:17px;font-weight:400}
+.thanh{position:relative;display:flex;gap:3px;height:10px;margin:14px 0 6px}
+.thanh span{border-radius:5px}.v-xanh{background:var(--xanh)}.v-vang{background:var(--vang)}.v-do{background:var(--do)}
+.kim{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--chu);box-shadow:0 0 0 2px var(--the)}
+.hanh-dong{font-size:17px;margin-top:12px}.tom{margin:12px 0 6px;padding-top:12px;border-top:1px solid var(--vien)}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;line-height:1.5;
+color:var(--mo);background:color-mix(in srgb,var(--mo) 14%,transparent)}
+.chip.Xanh{color:var(--xanh);background:color-mix(in srgb,var(--xanh) 15%,transparent)}
+.chip.Vàng{color:var(--vang);background:color-mix(in srgb,var(--vang) 15%,transparent)}
+.chip.Đỏ{color:var(--do);background:color-mix(in srgb,var(--do) 15%,transparent)}
+.ten-the{font-size:14px;color:var(--mo);margin-left:6px}
+.so{font-size:24px;font-weight:600;margin:8px 0 2px;letter-spacing:-.01em}.phu{font-weight:600;margin:0 0 4px;font-size:14px}
+.canh{border:2px solid var(--do);margin-top:12px;font-weight:600;color:var(--do)}
+details.the{margin:12px 0}details.the>summary{cursor:pointer;font-weight:600}.hd ol{padding-left:20px;margin:10px 0}.hd li{margin:6px 0}
+.tin{border-left:4px solid var(--nhan);border-radius:4px 14px 14px 4px}
+.dau-the{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.dau-the>div{flex:1;min-width:0}
 .hoi{flex-basis:auto}.hoi[open]{flex-basis:100%}.hoi>summary,.nut{list-style:none;display:inline-grid;place-items:center;
-width:26px;height:26px;border-radius:50%;border:1px solid var(--vien);cursor:pointer;font-weight:600;color:var(--mo)}
-.hoi>summary::-webkit-details-marker{display:none}.hoi[open]>summary{float:right}
-.hoi p{margin:6px 0;font-size:14px}dt{font-weight:600;margin-top:8px}dd{margin:0;color:var(--mo)}
-.bieu{position:relative;margin:8px 0 2px}svg{width:100%;height:56px;display:block}
-polyline{fill:none;stroke:var(--duong);stroke-width:2;vector-effect:non-scaling-stroke}
+width:28px;height:28px;border-radius:50%;border:1px solid var(--vien);cursor:pointer;font-weight:600;font-size:14px;color:var(--mo)}
+.hoi>summary::-webkit-details-marker{display:none}.hoi[open]>summary{float:right;color:var(--nhan);border-color:var(--nhan)}
+.hoi p{margin:6px 0;font-size:14px}dt{font-weight:600;margin-top:10px}dd{margin:0;color:var(--mo)}
+.bieu{position:relative;margin:10px 0 2px}svg{width:100%;height:52px;display:block}
+polyline{fill:none;stroke:var(--nhan);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .vach{position:absolute;top:0;bottom:0;width:1px;background:var(--mo);display:none}
-table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--vien);text-align:left}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--vien);text-align:left}
+th{color:var(--mo);font-weight:600}tr:last-child td{border-bottom:0}
+.dem{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+@media (max-width:520px){.hero{grid-template-columns:52px minmax(0,1fr);gap:14px}.bong{width:32px;height:32px}.den-ten{font-size:25px}}
 """
 KICH_BAN = """
 document.querySelectorAll('.bieu').forEach(function(b){
@@ -498,8 +517,8 @@ def bieu_do(chuoi):
             f'<div class="mo">Từ {ngay_vn(c[0][0])} đến {ngay_vn(c[-1][0])}. Chạm vào đường để xem số.</div>')
 
 
-def cham_mau(mau):
-    return f'<span class="cham {mau or ""}"></span>{mau or "Chưa có"}'
+def cham_mau(mau, chu=None):
+    return f'<span class="chip {mau or ""}">{chu or mau or "Chưa có"}</span>'
 
 
 # ---------- Hướng dẫn cho người mới ----------
@@ -650,8 +669,8 @@ def tu_dien():
 def the_chi_so(ten, k, bay_gio, gt=None):
     cu = k["ngay"] and (bay_gio.date() - k["ngay"]).days > k["han"]
     nguon = f'Nguồn: <a href="{e(k["url"])}">{e(k["nguon"])}</a> · số ngày {ngay_vn(k["ngay"])}' if k["ngay"] else ""
-    mau = cham_mau(k["mau"]) if k["mau"] or not k["ngay"] else '<span class="cham"></span>Theo dõi'
-    return (f'<div class="the"><div class="dau-the"><div>{mau} · {e(ten)}</div>{hop_hoi(gt)}</div>'
+    mau = cham_mau(k["mau"]) if k["mau"] or not k["ngay"] else cham_mau(None, "Theo dõi")
+    return (f'<div class="the"><div class="dau-the"><div>{mau}<span class="ten-the">{e(ten)}</span></div>{hop_hoi(gt)}</div>'
             f'<div class="so">{e(k["so"])}</div>'
             + (f'<div class="phu">{e(k["phu"])}</div>' if k.get("phu") else "")
             + f'<div class="mo">{e(k["ly_do"])}</div>{bieu_do(k["chuoi"])}'
@@ -661,8 +680,9 @@ def the_chi_so(ten, k, bay_gio, gt=None):
 
 def phan_bo_sung(nhom, bay_gio):
     mau = [k["mau"] for ds in nhom.values() for _, k in ds]
-    ra = (f'<h2>Chỉ số bổ sung (không cộng vào 16 điểm)</h2><div class="the">{cham_mau(DO)}: <b>{mau.count(DO)}</b> · '
-          f'{cham_mau(VANG)}: <b>{mau.count(VANG)}</b> · {cham_mau(XANH)}: <b>{mau.count(XANH)}</b></div>')
+    ra = (f'<h2>Chỉ số bổ sung (không cộng vào 16 điểm)</h2><div class="the dem">'
+          f'{cham_mau(DO, f"{mau.count(DO)} đỏ")}{cham_mau(VANG, f"{mau.count(VANG)} vàng")}'
+          f'{cham_mau(XANH, f"{mau.count(XANH)} xanh")}<span class="mo">trên {len(mau)} chỉ số</span></div>')
     for ten_nhom, ds in nhom.items():
         ra += f'<h2>{e(ten_nhom)}</h2><div class="luoi">' + "".join(the_chi_so(t, k, bay_gio, GIAI_THICH.get(t)) for t, k in ds) + "</div>"
     return ra
@@ -675,14 +695,22 @@ def dung_trang(ket_qua, diem, moi, xac_nhan, nhat_ky, tay, bay_gio, nhom):
            for ma, k in ket_qua.items()]
     t = tay["ty_trong"]
     if du:
-        dau = (f'<div class="the to"><span class="cham {xac_nhan}"></span> <b>Đèn {xac_nhan}</b>'
-               f'<div class="so">{diem}/16 điểm</div><div>{e(HANH_DONG[xac_nhan])}</div>'
+        lop = {XANH: "xanh", VANG: "vang", DO: "do"}
+        bong = "".join(f'<i class="bong {lop[m]}{" bat" if m == xac_nhan else ""}"></i>' for m in (DO, VANG, XANH))
+        vi_tri = (diem + 0.5) / 17 * 100
+        dau = (f'<section class="the hero"><div class="cot-den" aria-hidden="true">{bong}</div><div>'
+               f'<div class="den-ten">Đèn {xac_nhan.lower()} <span class="mo">· {diem}/16 điểm</span></div>'
+               f'<div class="thanh" role="img" aria-label="Điểm {diem} trên 16"><span class="v-xanh" style="flex:5"></span>'
+               f'<span class="v-vang" style="flex:5"></span><span class="v-do" style="flex:7"></span>'
+               f'<i class="kim" style="left:{vi_tri:.1f}%"></i></div>'
+               f'<div class="mo">Xanh 0–4 · Vàng 5–9 · Đỏ 10–16</div>'
+               f'<div class="hanh-dong">{e(HANH_DONG[xac_nhan])}</div>'
                f'<p class="tom">{e(cau_tom_tat(ket_qua))}</p>'
                f'<div class="mo">Ví dụ tỷ trọng (chưa phải của bạn): tối đa {t["toi_da"]}% cổ phiếu; khi đèn đỏ giảm còn {t["khi_do"]}%.</div>'
                + (f'<div class="mo">Kỳ này chấm ra đèn {moi}, chờ kỳ sau xác nhận.</div>' if moi != xac_nhan else "")
-               + "</div>")
+               + "</div></section>")
     else:
-        dau = '<div class="the to"><b>Chưa đủ dữ liệu</b><div>Có nguồn chưa lấy được, chạy lại sau.</div></div>'
+        dau = '<div class="the hero-loi"><b>Chưa đủ dữ liệu</b><div>Có nguồn chưa lấy được, chạy lại sau.</div></div>'
     dong = "".join(f'<tr><td>{e(d["tuan"])}</td><td>{d["diem"]}</td><td>{cham_mau(d["den"])}</td>'
                    f'<td>{cham_mau(d["den_xac_nhan"])}</td></tr>' for d in reversed(nhat_ky[-12:]))
     ds = dict(tay["dau_hieu"])
@@ -695,11 +723,11 @@ def dung_trang(ket_qua, diem, moi, xac_nhan, nhat_ky, tay, bay_gio, nhom):
 <style>{KIEU}</style></head><body><main>
 <h1>Đèn giao thông thị trường</h1>
 <p class="mo">Cập nhật lúc {bay_gio:%H:%M} ngày {ngay_vn(bay_gio.date())} (giờ Việt Nam). Số liệu theo lần cập nhật này, không chạy từng giây.</p>
-{HUONG_DAN}
 {dau}
+{HUONG_DAN}
 {'<div class="the canh">CẢNH BÁO NẶNG: cả ba chỉ số báo sớm đều đỏ.</div>' if canh else ''}
 {TIN_CAY}
-<h2>8 chỉ số</h2><div class="luoi">{''.join(the)}</div>
+<h2>8 chỉ số chính</h2><div class="luoi">{''.join(the)}</div>
 {phan_bo_sung(nhom, bay_gio)}
 <h2>Nhật ký theo tuần</h2><div class="the"><table><tr><th>Tuần</th><th>Điểm</th><th>Đèn chấm</th><th>Đèn xác nhận</th></tr>{dong}</table></div>
 <h2>Dấu hiệu bổ sung (không cộng điểm)</h2><div class="the"><table>{hieu}</table></div>
